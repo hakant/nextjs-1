@@ -35,9 +35,10 @@ async function getComments(id: string): Promise<Comment[]> {
   return res.json();
 }
 
-export default async function PostDetail({ params }: { params: { id: string } }) {
-  const post = await getPost(params.id);
-  const comments = await getComments(params.id);
+export default async function PostDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const post = await getPost(id);
+  const comments = await getComments(id);
 
   return (
     <div className="font-sans min-h-screen p-8 pb-20 sm:p-20">
