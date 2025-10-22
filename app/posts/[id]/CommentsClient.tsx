@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 interface Comment {
   postId: number;
@@ -14,14 +14,15 @@ interface Comment {
 
 interface CommentsClientProps {
   postId: number;
-  initialComments: Comment[];
+  initialCommentsCount: number;
+  isLoaded: boolean;
 }
 
 function storageKey(postId: number): string {
   return `post:${postId}:comments`;
 }
 
-export default function CommentsClient({ postId, initialComments }: CommentsClientProps) {
+export default function CommentsClient({ postId, initialCommentsCount, isLoaded }: CommentsClientProps) {
   const [userComments, setUserComments] = useState<Comment[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -49,12 +50,6 @@ export default function CommentsClient({ postId, initialComments }: CommentsClie
     }
   }, [postId]);
 
-  const allComments = useMemo(() => {
-    // Assign a very old timestamp to fetched comments so user-added ones sort on top
-    const fetchedWithDates: Comment[] = initialComments.map((c) => ({ ...c, createdAt: typeof c.createdAt === "number" ? c.createdAt : 0 }));
-    const merged = [...userComments, ...fetchedWithDates];
-    return merged.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-  }, [userComments, initialComments]);
 
   function validate(): string | null {
     if (!name.trim() || !email.trim() || !body.trim()) return "Please fill in all fields.";
@@ -97,6 +92,21 @@ export default function CommentsClient({ postId, initialComments }: CommentsClie
     setName("");
     setEmail("");
     setBody("");
+  }
+
+  if (!isLoaded) {
+    return (
+      <section className="mt-8">
+        {/* Add Comment Section - Loading State */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-8">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">Add a comment</h2>
+          <div className="flex items-center justify-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span className="ml-3 text-gray-600 dark:text-gray-400">Loading...</span>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -152,30 +162,6 @@ export default function CommentsClient({ postId, initialComments }: CommentsClie
         </form>
       </div>
 
-      {/* Comments Section */}
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
-          Comments ({allComments.length})
-        </h2>
-
-        {allComments.length > 0 ? (
-          <div className="space-y-4">
-            {allComments.map((comment) => (
-              <div key={comment.id} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-gray-100">{comment.name}</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{comment.email}</p>
-                  </div>
-                </div>
-                <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{comment.body}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-gray-600 dark:text-gray-400">No comments yet.</p>
-        )}
-      </div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import BackButton from './BackButton';
-import CommentsClient from './CommentsClient';
+import CommentsSection from './CommentsSection';
 
 interface Post {
   userId: number;
@@ -70,7 +70,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
         </article>
 
         {/* Comments Section */}
-        <CommentsClient postId={Number(id)} initialComments={comments} />
+        <CommentsSection postId={Number(id)} initialComments={comments} />
       </main>
     </div>
   );
