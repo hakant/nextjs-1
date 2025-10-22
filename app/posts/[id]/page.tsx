@@ -1,4 +1,5 @@
 import BackButton from './BackButton';
+import CommentsSection from './CommentsSection';
 
 interface Post {
   userId: number;
@@ -69,38 +70,7 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
         </article>
 
         {/* Comments Section */}
-        <section className="mt-8">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
-            Comments ({comments.length})
-          </h2>
-
-          {comments.length > 0 ? (
-            <div className="space-y-4">
-              {comments.map((comment) => (
-                <div
-                  key={comment.id}
-                  className="bg-white dark:bg-gray-800 rounded-lg shadow p-6"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                        {comment.name}
-                      </h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {comment.email}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                    {comment.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-600 dark:text-gray-400">No comments yet.</p>
-          )}
-        </section>
+        <CommentsSection postId={Number(id)} initialComments={comments} />
       </main>
     </div>
   );
