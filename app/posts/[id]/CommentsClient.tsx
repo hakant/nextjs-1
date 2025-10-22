@@ -8,6 +8,8 @@ interface Comment {
   name: string;
   email: string;
   body: string;
+  // When the comment was added on the client (ms since epoch)
+  createdAt?: number;
 }
 
 interface CommentsClientProps {
@@ -34,7 +36,12 @@ export default function CommentsClient({ postId, initialComments }: CommentsClie
       if (raw) {
         const parsed = JSON.parse(raw) as Comment[];
         if (Array.isArray(parsed)) {
-          setUserComments(parsed);
+          // Backfill missing createdAt for older stored comments (use id if it was Date.now)
+          const normalized = parsed.map((c) => ({
+            ...c,
+            createdAt: typeof c.createdAt === "number" ? c.createdAt : (typeof c.id === "number" ? Number(c.id) : Date.now()),
+          }));
+          setUserComments(normalized);
         }
       }
     } catch {
@@ -43,8 +50,10 @@ export default function CommentsClient({ postId, initialComments }: CommentsClie
   }, [postId]);
 
   const allComments = useMemo(() => {
-    // Show user comments first, then fetched comments
-    return [...userComments, ...initialComments];
+    // Assign a very old timestamp to fetched comments so user-added ones sort on top
+    const fetchedWithDates: Comment[] = initialComments.map((c) => ({ ...c, createdAt: typeof c.createdAt === "number" ? c.createdAt : 0 }));
+    const merged = [...userComments, ...fetchedWithDates];
+    return merged.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   }, [userComments, initialComments]);
 
   function validate(): string | null {
@@ -78,6 +87,7 @@ export default function CommentsClient({ postId, initialComments }: CommentsClie
       name: name.trim(),
       email: email.trim(),
       body: body.trim(),
+      createdAt: Date.now(),
     };
 
     const next = [newComment, ...userComments];
